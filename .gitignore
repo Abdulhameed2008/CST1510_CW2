@@ -7,4 +7,4 @@ __pycache__/
 DATA/app.db
 DATA/users.txt
 .streamlit/secrets.toml
-practice/
+practice/network.db
