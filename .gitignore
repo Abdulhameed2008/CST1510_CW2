@@ -8,3 +8,7 @@ DATA/app.db
 DATA/users.txt
 .streamlit/secrets.toml
 practice/network.db
+
+0[1-5] - */
+DEMO/
+LAB/
