@@ -9,7 +9,7 @@ st.write(f"Welcome, {st.session_state['username']}. Pick a section in the sideba
 
 a, b, c, d = st.columns(4)
 a.subheader("📊 AI & Data Science")
-a.write("Dashboard of bookings, prices and seasons, plus a model that predicts cancellations.")
+a.write("Dashboard of bookings, prices and seasons, plus a model that predicts nightly prices.")
 b.subheader("🗄️ IT Operations")
 b.write("Browse the database and create, update or delete booking records.")
 c.subheader("🔒 Cybersecurity")
