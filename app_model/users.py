@@ -67,6 +67,46 @@ def delete_user(conn, username):
 
 # ---- register and log in (Week 9, now using the database) --------------------
 
+# ---- login attempt log (security) -------------------------------------------
+
+MAX_FAILED = 5            # failed logins allowed ...
+WINDOW_MINUTES = 15       # ... inside this many minutes
+
+
+def create_attempts_table(conn):
+    """Make the login_attempts table if it is not there yet."""
+    cur = conn.cursor()
+    cur.execute(
+        """CREATE TABLE IF NOT EXISTS login_attempts (
+               id INTEGER PRIMARY KEY AUTOINCREMENT,
+               username TEXT NOT NULL,
+               success INTEGER NOT NULL,
+               attempted_at TEXT NOT NULL DEFAULT (datetime('now'))
+           )"""
+    )
+    conn.commit()
+
+
+def log_attempt(conn, username, success):
+    """INSERT one login attempt (success is True or False)."""
+    cur = conn.cursor()
+    cur.execute(
+        "INSERT INTO login_attempts (username, success) VALUES (?, ?)",
+        (username, int(success)),
+    )
+    conn.commit()
+
+
+def recent_failures(conn, username):
+    """How many failed logins this username had in the last WINDOW_MINUTES."""
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT COUNT(*) FROM login_attempts "
+        "WHERE username = ? AND success = 0 AND attempted_at > datetime('now', ?)",
+        (username, f"-{WINDOW_MINUTES} minutes"),
+    )
+    return cur.fetchone()[0]
+
 def register_user(conn, username, password):
     """Add a new user. Returns (True or False, a message)."""
     username = username.strip()
@@ -83,8 +123,18 @@ def register_user(conn, username, password):
 
 def login_user(conn, username, password):
     """Check a username and password. Returns (True or False, a message)."""
-    user = get_user(conn, username.strip())
-    if user is not None and is_valid_hash(password, user[2]):
+    username = username.strip()
+    create_attempts_table(conn)
+
+    # locked out? stop before even checking the password
+    if recent_failures(conn, username) >= MAX_FAILED:
+        return False, f"Too many failed attempts. Try again in {WINDOW_MINUTES} minutes."
+
+    user = get_user(conn, username)
+    ok = user is not None and is_valid_hash(password, user[2])
+    log_attempt(conn, username, ok)
+
+    if ok:
         return True, "Welcome back!"
     return False, "Wrong username or password."      # same message for both problems
 
