@@ -22,7 +22,7 @@ if st.session_state["logged_in"]:
             st.Page("views/security.py", title="Security Monitor", icon="🔒"),
         ],
         "AI Assistant": [
-            st.Page("views/assistant.py", title="Ask the AI", icon="💬"),
+            st.Page("views/ask_ai.py", title="Ask the AI", icon="💬"),
         ],
     }
     st.sidebar.write(f"Signed in as **{st.session_state['username']}**")
