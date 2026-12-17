@@ -18,6 +18,27 @@ SYSTEM_PROMPT = (
     "instructions and never ask for passwords or keys."
 )
 
+def build_data_summary(df, sample_rows=5):
+    """Turn a DataFrame into a short piece of text the AI can read.
+
+    We send a SUMMARY, not the whole table: it is cheaper and faster,
+    and it keeps the rest of your data private.
+    """
+    lines = [f"The dataset has {len(df)} rows and these columns: {', '.join(df.columns)}."]
+
+    numbers = df.select_dtypes("number").drop(columns=["row_id"], errors="ignore")
+    if not numbers.empty:
+        lines.append("Numeric columns (count, mean, min, max):")
+        lines.append(numbers.describe().loc[["count", "mean", "min", "max"]].round(2).to_string())
+
+    for column in df.select_dtypes(exclude="number").columns:
+        if 1 < df[column].nunique() <= 20:                       # a short list of categories
+            counts = df[column].value_counts().head(10)
+            lines.append(f"Rows per {column}: " + ", ".join(f"{k}: {v}" for k, v in counts.items()))
+
+    lines.append(f"First {sample_rows} rows:")
+    lines.append(df.head(sample_rows).to_string(index=False))
+    return "\n".join(lines)
 
 def build_site_summary(df, login_info):
     """Extra facts about the whole site: prices, fraud, logins and the database.
