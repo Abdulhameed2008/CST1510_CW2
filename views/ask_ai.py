@@ -12,7 +12,7 @@ from app_model.users import MAX_FAILED, WINDOW_MINUTES, create_attempts_table
 require_login()
 
 st.title("AI Assistant")
-st.caption(f"Ask about prices and bookings, the price model, security or the database. Provider: {AI_PROVIDER}")
+st.caption(f"Ask about prices and bookings, security or the database. Provider: {AI_PROVIDER}")
 
 # ---- find the key: environment variable first, then .streamlit/secrets.toml ----
 api_key = os.environ.get("AI_API_KEY")
@@ -58,8 +58,7 @@ login_info = {
     "max_failed": MAX_FAILED,
     "window_minutes": WINDOW_MINUTES,
 }
-site_text = build_site_summary(df, login_info, st.session_state.get("price_model"))
-
+site_text = build_site_summary(df, login_info)
 # ---- the chat ----
 if "chat" not in st.session_state:
     st.session_state["chat"] = []          # list of {"role": "user" or "assistant", "content": ...}
