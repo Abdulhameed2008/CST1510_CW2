@@ -12,7 +12,6 @@ if st.session_state["logged_in"]:
         ],
         "AI & Data Science": [
             st.Page("views/dashboard.py", title="Dashboard", icon="📊"),
-            st.Page("views/forecast.py", title="Price Predictor", icon="🤖"),
         ],
         "IT Operations": [
             st.Page("views/data.py", title="Data Explorer", icon="🗄️"),
