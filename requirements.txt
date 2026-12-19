@@ -3,5 +3,4 @@ pandas
 requests
 bcrypt
 openai
-scikit-learn
 pytest
