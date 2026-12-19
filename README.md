@@ -1,46 +1,80 @@
-# Week 10: Move to a database
+# UAE Tourism Intelligence
 
-**This week your project gains:** a SQLite database (`DATA/app.db`) for the users and the API data, and the code moves into a package called `app_model`.
+A Streamlit web app for exploring hotel bookings across the UAE. You can log in, view price and cancellation trends, search and manage booking records, watch login activity and suspected fraud, and ask an AI assistant questions about the data. It is built for the CST1510 coursework and for anyone who wants a small example of a login-protected data app.
+
+**Data:** 2,000 simulated hotel bookings (synthetic, not real) made by `make_dataset.py` and saved in `DATA/raw.csv`. There is no outside source or link, because the data is generated.
+
+**Live app:** _add the Streamlit Community Cloud link here after deploying_
+
+## Run it
+
+Needs Python 3.10 or newer.
 
 ```
-CST1510_CW2/
-  fetch_data.py       (Week 8)
-  load_data.py        (new) copies users.txt and raw.csv into the database
-  app_model/          (new)
-    __init__.py  db.py  schema.py  users.py  records.py
-  DATA/raw.csv  DATA/app.db
+python -m pip install -r requirements.txt
+python load_data.py                 # put DATA/raw.csv into the database
+python -m streamlit run main.py     # start the app
 ```
 
-`auth.py` from Week 9 is replaced by `app_model/users.py`. The two hash functions are copied across unchanged.
 
----
+`DATA/raw.csv` is already in the repository. Run `python make_dataset.py` only if you want to rebuild it (the same seed gives the same data), then run `python load_data.py` again.
 
-## Workshop
+### The Ask the AI page
 
-| Do |
-|---|
-| **Demo:** run `python load_data.py` in `DEMO/project/` and watch 500 rows land in a table |
-| Topic: `01 - Connecting and Creating Tables/` (`connect`, `CREATE TABLE`, types) |
-| Topic: `02 - Inserting and Querying/` (`INSERT`, `SELECT`, `WHERE`, injection, `COUNT` and `GROUP BY`) |
-| Topic: `03 - Updating, Deleting and the Safe Pattern/` (`UPDATE`, `DELETE`, `with`) |
-| Topic: `04 - Migrating Real Data In/` (CSV files into tables with pandas, `rowid`, `read_sql`) |
-| Topic: `05 - Splitting Code into a Package/` (modules, `__init__.py`, imports; needed for the `app_model` package) |
+The assistant uses a free API key from [console.groq.com](https://console.groq.com).
 
-## Lab
+1. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`.
+2. Put your key between the quotes after `AI_API_KEY`.
+3. Restart the app.
 
-Do `LAB/W10_SQL_Basics.ipynb` first (plain SQL, no Python). Then `LAB/W10_Lab.ipynb`:
+Never upload `secrets.toml`. It is listed in `.gitignore`. Without a key, the page just shows these instructions and the rest of the app works normally.
 
-| Part | |
+## What is in the app
+
+| Sidebar section | Page | What it does |
+|---|---|---|
+| Home | Home | Welcome page with a short guide to each section |
+| AI & Data Science | Dashboard | Filter by emirate, hotel class and booking channel; see bookings, prices, revenue, cancellations and fraud in charts |
+| IT Operations | Data Explorer | Browse, search and sort the booking records |
+| IT Operations | Manage Records | Add, edit and delete bookings |
+| Cybersecurity | Security Monitor | Login attempts, locked-out usernames and suspected fraud by channel, payment method and booking lead time |
+| AI Assistant | Ask the AI | Chatbot that answers questions about all of the above |
+
+Pages are only visible after logging in. Logged-out visitors see only the login page.
+
+## What is in the project
+
+| File or folder | Job |
 |---|---|
-| Steps 1 to 3 | `sqlite3` in Python, `?` placeholders, functions that take `conn` |
-| Step 4 | pandas: `to_sql` and `read_sql` |
-| Step 5 | build the `app_model` package: `db.py`, `schema.py`, `users.py`, `records.py` |
-| Steps 6 to 8 | `load_data.py`, check everything, keep the database private, commit |
+| `main.py` | Starts the app, builds the sidebar menu and the log out button |
+| `views/` | One file per page: `login.py`, `home.py`, `dashboard.py`, `data.py`, `manage.py`, `security.py`, `ask_ai.py` |
+| `app_model/db.py` | Opens the SQLite database |
+| `app_model/schema.py` | Creates the tables |
+| `app_model/users.py` | Registering, logging in, password hashing, login log and lockout |
+| `app_model/records.py` | Reading, adding, editing and deleting bookings |
+| `app_model/session.py` | Keeps track of who is logged in |
+| `app_model/ai.py` | Builds the data summary and talks to the AI service |
+| `make_dataset.py` | Generates the synthetic bookings into `DATA/raw.csv` |
+| `load_data.py` | Copies `DATA/raw.csv` into the database (safe to run again) |
+| `DATA/raw.csv` | The booking data |
+| `tests/` | Automatic tests |
+| `requirements.txt` | The packages the app needs |
+| `.streamlit/secrets.toml.example` | Template for the private key file |
 
-## Folder
+The database file `DATA/app.db` is created on your computer by `load_data.py`. It is not uploaded to GitHub.
 
-| | |
-|---|---|
-| `DEMO/project/` | the instructor's working example after this week |
-| `LAB/` | the step-by-step notebooks |
-| `0x - topic folders` | walkthrough + examples |
+## Security in short
+
+- Passwords are hashed with bcrypt (with a salt) and never stored as text.
+- After 5 failed logins within 15 minutes, that username is locked for 15 minutes.
+- All database queries use `?` placeholders, which blocks SQL injection.
+- The API key lives in `.streamlit/secrets.toml` (or an environment variable), never in the code.
+- The AI only receives summary numbers: no usernames and no password hashes.
+
+## Tests
+
+```
+python -m pytest
+```
+
+Run it from the project folder. The tests use a temporary in-memory database, so they never touch `DATA/app.db`.
